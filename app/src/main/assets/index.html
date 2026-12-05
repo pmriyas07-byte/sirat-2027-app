@@ -81,7 +81,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <div style="font-size:16px;font-weight:700;color:#1C3478;letter-spacing:.12em">GLOBAL FORUM 2027</div>
     <div class="small" style="margin-top:8px">9 – 11 April 2027 · The Arch Galeries, Kuala Lumpur</div>
   </div>
-  <button class="btn" id="startBtn" style="max-width:320px">Tap to start</button>
+  <div style="display:flex;flex-direction:column;gap:12px;width:100%;max-width:320px"><button class="btn" id="loginBtn">Log in</button><button id="guestBtn" style="height:56px;border-radius:16px;border:2px solid var(--green);background:#fff;color:var(--green);font-size:16px;font-weight:700">Continue as guest</button><div class="small" style="line-height:1.5">Guests can browse the programme and speakers.<br>Log in for your pass, agenda and meetings.</div></div>
   <div class="small">Jointly organised by MUKMIN &amp; UEF</div>
 </div>
 <div id="app"></div>
@@ -235,7 +235,7 @@ function home(){
   ['cap','Advance Education & Future Readiness','Build a future-ready talent pipeline through global partnerships, skills and networks.']];
  return '<header class="top"><img src="'+EMBLEM+'" alt="" style="width:44px;height:44px;object-fit:contain">'+
   '<div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:700">SIRAT Global Forum 2027</span><span class="h-sub">Second Edition · MUKMIN &amp; UEF</span></div>'+
-  '<button class="iconbtn" data-act="fs" aria-label="Full screen">'+ic('expand',20)+'</button></header>'+
+  (S.user?'<button data-act="acct" aria-label="My account" style="width:44px;height:44px;border-radius:50%;border:0;background:var(--deep);color:#fff;font-size:17px;font-weight:800">'+esc(S.user.name.charAt(0))+'</button>':'<button data-act="acct" style="height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--green);color:#fff;font-size:14px;font-weight:700">Log in</button>')+'</header>'+
  '<div class="stack">'+
  '<section class="hero" style="background:var(--deep);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:16px;color:#fff;box-shadow:0 16px 32px rgba(11,26,74,.22);position:relative;overflow:hidden">'+
   '<img src="'+EMBLEM+'" alt="" style="position:absolute;right:-48px;top:-40px;width:180px;height:180px;opacity:.14">'+
@@ -389,14 +389,63 @@ function sheet(){
  '<div style="display:flex;gap:12px"><button data-act="closeSheet" style="flex:1;height:52px;border-radius:14px;border:1px solid #D1D9E7;background:#fff;font-size:14px;font-weight:700">Cancel</button><button data-act="sendReq" style="flex:2;height:52px;border-radius:14px;border:0;background:var(--green);color:#fff;font-size:14px;font-weight:700">Send request</button></div></div></div>';
 }
 
+
+/* ---------- GUEST / LOGIN ---------- */
+S.user=null;S.lg={step:'phone',cc:'+60',phone:'',otp:''};S.gate=null;S.after=null;
+var LOCKED={pass:'My Pass',matching:'Business Matching'};
+var GATEMSG={pass:'Log in to get your QR pass for check-in at the venue.',matching:'Log in to meet delegates and exhibitors and request meetings.',save:'Log in to save sessions to your personal agenda.',req:'Log in to request a business meeting.'};
+function needLogin(){return !S.user;}
+function gate(k){S.gate=k;render(true);}
+function login(){
+ var st=S.lg.step;
+ var h=topBar('Log in','Access your pass, agenda & meetings','home')+'<div class="stack fade" style="gap:20px;max-width:480px;margin:0 auto">';
+ if(st==='phone'){
+  h+='<section style="display:flex;flex-direction:column;gap:6px"><span style="font-size:24px;font-weight:800">Welcome to SIRAT 2027</span><span class="small">Use the phone number you registered with. We will send a one-time code, no password needed.</span></section>'+
+  '<div class="chips">'+[['+60','Malaysia'],['+91','India'],['+971','UAE'],['+65','Singapore'],['other','Other']].map(function(c){return '<button class="chip'+(S.lg.cc===c[0]?' on':'')+'" data-lgcc="'+c[0]+'">'+(c[0]==='other'?'':c[0]+' ')+c[1]+'</button>';}).join('')+'</div>'+
+  '<div class="field"><label for="lg-phone">Mobile number</label><input id="lg-phone" type="tel" inputmode="tel" placeholder="'+(S.lg.cc==='other'?'Country code + number':'12 345 6789')+'" value="'+esc(S.lg.phone)+'"></div>'+
+  '<button class="btn" data-act="lgSend">Send code via SMS / WhatsApp</button>'+
+  '<div style="display:flex;align-items:center;gap:10px" class="small"><span style="flex:1;height:1px;background:var(--line)"></span>or<span style="flex:1;height:1px;background:var(--line)"></span></div>'+
+  '<div class="grid2" style="gap:10px"><button data-act="lgSocial" data-v="Google" style="height:52px;border-radius:14px;border:1px solid #D1D9E7;background:#fff;font-size:14px;font-weight:700">Continue with Google</button><button data-act="lgSocial" data-v="Apple" style="height:52px;border-radius:14px;border:1px solid #D1D9E7;background:#fff;font-size:14px;font-weight:700">Continue with Apple</button></div>'+
+  '<button data-act="lgGuest" style="height:48px;border:0;background:none;color:var(--green);font-size:14px;font-weight:700">Continue as guest</button>'+
+  '<div class="small" style="text-align:center">Not registered yet? <button data-go="register" style="border:0;background:none;color:var(--green);font-weight:700;font-size:inherit;padding:0">Register for SIRAT 2027</button></div>';
+ }else{
+  h+='<section style="display:flex;flex-direction:column;gap:6px"><span style="font-size:24px;font-weight:800">Enter the 6-digit code</span><span class="small">Sent to '+esc((S.lg.cc==='other'?'':S.lg.cc+' ')+(S.lg.phone||'12 345 6789'))+'</span></section>'+
+  '<div class="field"><label for="lg-otp">One-time code</label><input id="lg-otp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••" style="font-size:22px;letter-spacing:.5em;text-align:center"></div>'+
+  '<button class="btn" data-act="lgVerify">Verify & continue</button>'+
+  '<div class="small" style="text-align:center">Demo: enter any 6 digits · <button data-act="lgResend" style="border:0;background:none;color:var(--green);font-weight:700;font-size:inherit;padding:0">Resend code</button> · <button data-act="lgBack" style="border:0;background:none;color:var(--green);font-weight:700;font-size:inherit;padding:0">Change number</button></div>';
+ }
+ return h+'<div class="small" style="text-align:center;line-height:1.6">By continuing you agree to the SIRAT 2027 Terms and Privacy Notice (PDPA 2010).</div></div>';
+}
+function account(){
+ var u=S.user;
+ return topBar('My account','SIRAT Global Forum 2027','home')+'<div class="stack fade" style="gap:16px;max-width:480px;margin:0 auto">'+
+ '<section class="card" style="display:flex;align-items:center;gap:14px"><span style="width:56px;height:56px;border-radius:50%;background:var(--deep);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800">'+esc(u.name.charAt(0))+'</span><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:17px;font-weight:700">'+esc(u.name)+'</span><span class="small">'+esc(u.id)+' · '+esc(u.via)+'</span></div></section>'+
+ '<section class="card" style="display:flex;flex-direction:column;gap:12px"><span style="font-size:15px;font-weight:700">Your access</span>'+
+ [['qr','My Pass & QR check-in'],['users','Business Matching & meetings'],['star','Personal agenda'],['bell','Event alerts']].map(function(a){return '<span style="display:flex;align-items:center;gap:10px;font-size:14px">'+ic('check',18)+a[1]+'</span>';}).join('')+'</section>'+
+ '<button class="btn" data-go="pass">'+ic('qr',20)+'Open My Pass</button>'+
+ '<button data-act="lgOut" style="height:52px;border-radius:14px;border:1px solid #D1D9E7;background:#fff;font-size:14px;font-weight:700;color:#B42318">Log out</button></div>';
+}
+function gateSheet(){
+ if(!S.gate)return '';
+ var t=LOCKED[S.gate]||(S.gate==='save'?'Personal agenda':'Business meetings');
+ return '<div class="sheetbg" data-act="gateClose"><div class="sheet" role="dialog" aria-label="Log in required" data-stop="1"><span style="align-self:center;width:40px;height:4px;border-radius:2px;background:#D1D9E7"></span>'+
+ '<div style="display:flex;align-items:center;gap:14px"><span style="width:52px;height:52px;border-radius:16px;background:var(--tint);color:var(--green);display:flex;align-items:center;justify-content:center">'+ic('shield',24)+'</span><div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:19px;font-weight:700">'+t+' needs a log in</span><span class="small">'+(GATEMSG[S.gate]||'')+'</span></div></div>'+
+ '<div class="small" style="background:var(--bg);border-radius:12px;padding:12px;line-height:1.6">As a guest you can still browse the Programme, Speakers, Highlights and Organisers.</div>'+
+ '<div style="display:flex;gap:12px"><button data-act="gateClose" style="flex:1;height:52px;border-radius:14px;border:1px solid #D1D9E7;background:#fff;font-size:14px;font-weight:700">Not now</button><button data-act="gateLogin" style="flex:2;height:52px;border-radius:14px;border:0;background:var(--green);color:#fff;font-size:14px;font-weight:700">Log in with phone</button></div></div></div>';
+}
+function finishLogin(via){
+ S.user={name:S.regName||'Delegate',id:'SGF27-'+(1000+Math.floor(Math.random()*8999)),via:via};
+ S.lg={step:'phone',cc:S.lg.cc,phone:S.lg.phone,otp:''};
+ var go=S.after||'home';S.after=null;S.screen=go;S.gate=null;render();toast('Welcome! You are logged in');
+}
 /* ---------- RENDER ---------- */
-var SCREENS={home:home,register:register,pass:pass,agenda:agenda,speakers:speakers,highlights:highlights,matching:matching};
+var SCREENS={login:login,account:account,home:home,register:register,pass:pass,agenda:agenda,speakers:speakers,highlights:highlights,matching:matching};
 var TABS=[['home','home','Home'],['agenda','cal','Programme'],['speakers','mic','Speakers'],['matching','users','Matching'],['pass','qr','My Pass']];
 var app=document.getElementById('app');
 function render(keepScroll){
  var sc=app.querySelector('.scroll');var top=keepScroll&&sc?sc.scrollTop:0;
  app.innerHTML='<div class="scroll"><div class="wrap">'+SCREENS[S.screen]()+'</div></div>'+
- '<nav class="tabs" aria-label="Main"><div class="in">'+TABS.map(function(t){var on=S.screen===t[0]||(t[0]==='home'&&(S.screen==='register'||S.screen==='highlights'));return '<button data-go="'+t[0]+'" class="'+(on?'on':'')+'" '+(on?'aria-current="page"':'')+'>'+ic(t[1])+t[2]+'</button>';}).join('')+'</div></nav>'+sheet();
+ (S.screen==='login'?'':'<nav class="tabs" aria-label="Main"><div class="in">'+TABS.map(function(t){var on=S.screen===t[0]||(t[0]==='home'&&(S.screen==='register'||S.screen==='highlights'));return '<button data-go="'+t[0]+'" class="'+(on?'on':'')+'" '+(on?'aria-current="page"':'')+'>'+ic(t[1])+t[2]+(LOCKED[t[0]]&&!S.user?'<span aria-label="locked" style="position:absolute;margin:-30px 0 0 30px;font-size:10px">🔒</span>':'')+'</button>';}).join('')+'</div></nav>')+sheet()+gateSheet();
  var ns=app.querySelector('.scroll');if(ns)ns.scrollTop=top;
 }
 function toast(msg){var t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.remove();},2200);}
@@ -407,21 +456,34 @@ app.addEventListener('click',function(e){
  var el=e.target.closest('button,[data-act]');if(!el)return;
  var d=el.dataset;
  if(d.stop&&!e.target.closest('button'))return;
- if(d.go){if(S.screen==='register')saveForm();S.screen=d.go;S.sheet=null;render();return;}
+ if(d.go){if(S.screen==='register')saveForm();if(LOCKED[d.go]&&needLogin()){S.after=d.go;gate(d.go);return;}S.screen=d.go;S.sheet=null;S.gate=null;render();return;}
+ if(d.lgcc){S.lg.cc=d.lgcc;var pi=document.getElementById('lg-phone');if(pi)S.lg.phone=pi.value;render(true);return;}
  if(d.day!==undefined){S.day=+d.day;render();return;}
  if(d.spv){S.spkView=d.spv;render();return;}
  if(d.spf){S.spkFilter=d.spf;render(true);return;}
+ if(d.save&&needLogin()){S.after=S.screen;gate('save');return;}
  if(d.save){S.saved[d.save]=!S.saved[d.save];render(true);if(S.saved[d.save])toast('Added to your agenda');return;}
  if(d.pass){saveForm();S.pass=d.pass;render(true);return;}
  if(d.rs){saveForm();S.regSess[d.rs]=!S.regSess[d.rs];render(true);return;}
  if(d.mv){S.matchView=d.mv;render();return;}
  if(d.mc){S.matchCat=d.mc;render(true);return;}
+ if(d.req!==undefined&&needLogin()){S.after='matching';gate('req');return;}
  if(d.req!==undefined){var pid=+d.req;if(!S.meetings.some(function(m){return m.pid===pid;})){S.sheet=pid;S.slot=0;render(true);}return;}
  if(d.slot!==undefined){S.slot=+d.slot;render(true);return;}
  if(d.acc!==undefined){S.meetings.forEach(function(m){if(m.pid===+d.acc)m.status='Accepted';});render(true);toast('Meeting confirmed');return;}
  switch(d.act){
   case 'fs':goFull();break;
-  case 'regSubmit':saveForm();S.registered=true;render();break;
+  case 'gateClose':if(e.target===el||el.tagName==='BUTTON'){S.gate=null;S.after=null;render(true);}break;
+  case 'gateLogin':S.gate=null;S.lg.step='phone';S.screen='login';render();break;
+  case 'lgSend':var pi=document.getElementById('lg-phone');S.lg.phone=pi?pi.value.trim():'';if(S.lg.phone.replace(/\D/g,'').length<6){toast('Enter a valid mobile number');break;}S.lg.step='otp';render();toast('Code sent');setTimeout(function(){var o=document.getElementById('lg-otp');if(o)o.focus();},100);break;
+  case 'lgResend':toast('New code sent');break;
+  case 'lgBack':S.lg.step='phone';render();break;
+  case 'lgVerify':var oi=document.getElementById('lg-otp');if(!oi||!/^\d{6}$/.test(oi.value.trim())){toast('Enter the 6-digit code');break;}finishLogin('Phone '+(S.lg.cc==='other'?'':S.lg.cc+' ')+S.lg.phone);break;
+  case 'lgSocial':finishLogin(d.v+' account');break;
+  case 'lgGuest':S.user=null;S.after=null;S.screen='home';render();toast('Browsing as guest');break;
+  case 'lgOut':S.user=null;S.screen='home';render();toast('Logged out. You are now a guest');break;
+  case 'acct':if(S.user){S.screen='account';}else{S.lg.step='phone';S.screen='login';}render();break;
+  case 'regSubmit':saveForm();S.registered=true;if(!S.user)S.user={name:S.regName||'Delegate',id:'SGF27-'+(1000+Math.floor(Math.random()*8999)),via:'Registration'};render();break;
   case 'regReset':S.registered=false;S.regName='';S.regOrg='';render();break;
   case 'checkIn':S.checkedIn=true;render(true);if(navigator.vibrate)navigator.vibrate(60);break;
   case 'resetCheck':S.checkedIn=false;render(true);break;
@@ -430,7 +492,8 @@ app.addEventListener('click',function(e){
   case 'lead':toast('Exhibitors: scan a visitor badge to capture the lead');break;
  }
 });
-document.getElementById('startBtn').addEventListener('click',function(){goFull();document.getElementById('splash').remove();});
+document.getElementById('guestBtn').addEventListener('click',function(){goFull();document.getElementById('splash').remove();S.user=null;S.screen='home';render();toast('Browsing as guest');});
+document.getElementById('loginBtn').addEventListener('click',function(){goFull();document.getElementById('splash').remove();S.lg.step='phone';S.screen='login';render();});
 render();
 })();
 </script>
