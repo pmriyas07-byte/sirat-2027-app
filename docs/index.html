@@ -81,7 +81,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <div style="display:flex;flex-direction:column;gap:8px">
     <div style="font-size:32px;font-weight:800;color:#1C3478;letter-spacing:.02em">SIRAT</div>
     <div style="font-size:16px;font-weight:700;color:#1C3478;letter-spacing:.12em">GLOBAL FORUM 2027</div>
-    <div class="small" style="margin-top:8px">9 – 11 April 2027 · The Arch Galeries, Kuala Lumpur</div>
+    <div class="small" style="margin-top:8px">16 – 18 April 2027 · The Arch Galeries, Kuala Lumpur</div>
   </div>
   <div style="display:flex;flex-direction:column;gap:12px;width:100%;max-width:320px"><button class="btn" id="loginBtn">Log in</button><button id="guestBtn" style="height:56px;border-radius:16px;border:2px solid var(--green);background:#fff;color:var(--green);font-size:16px;font-weight:700">Continue as guest</button><div class="small" style="line-height:1.5">Guests can browse the programme and speakers.<br>Log in for your pass, agenda and meetings.</div></div>
   <div class="small">Jointly organised by MUKMIN &amp; UEF</div>
@@ -118,7 +118,7 @@ function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 
 /* ---------- DATA ---------- */
 var DAYS=[
- {label:'Day 1',date:'Fri, 9 Apr',title:'FRIDAY, 9 APRIL 2027 · OPENING CEREMONY',items:[
+ {label:'Day 1',date:'Fri, 16 Apr',title:'FRIDAY, 16 APRIL 2027 · OPENING CEREMONY',items:[
   ['10:00 AM','Delegates Registration','Registration','Until 1:00 PM'],
   ['1:00 PM','Friday Prayers (Jumaah)','Break','Until 2:30 PM'],
   ['3:30 PM','Arrival of Invited Guests','Ceremony'],
@@ -136,7 +136,7 @@ var DAYS=[
   ['5:35 PM','Official Launch of the SIRAT Global Foundation','Ceremony'],
   ['5:45 PM','VIP and Delegates Walkabout','Networking'],
   ['6:30 PM','Hi-Tea and Networking Session','Networking']]},
- {label:'Day 2',date:'Sat, 10 Apr',title:'SATURDAY, 10 APRIL 2027 · FORUM DAY',items:[
+ {label:'Day 2',date:'Sat, 17 Apr',title:'SATURDAY, 17 APRIL 2027 · FORUM DAY',items:[
   ['9:00 AM','Refreshments and Registration','Registration'],
   ['9:30 AM','Emcee Welcome, Housekeeping & Day 2 Overview','Ceremony'],
   ['9:35 AM','Opening Remarks by the Organising Committee','Address'],
@@ -160,7 +160,7 @@ var DAYS=[
   ['8:30 PM','Gala Dinner','Gala'],
   ['9:00 PM','Awards Presentation','Gala'],
   ['11:00 PM','Group Photo','Gala']]},
- {label:'Day 3',date:'Sun, 11 Apr',title:'SUNDAY, 11 APRIL 2027 · FORUM DAY',items:[
+ {label:'Day 3',date:'Sun, 18 Apr',title:'SUNDAY, 18 APRIL 2027 · FORUM DAY',items:[
   ['9:00 AM','Refreshments and Registration','Registration'],
   ['9:30 AM','Emcee Welcome, Housekeeping & Day 3 Overview','Ceremony'],
   ['9:35 AM','Special Address by the Organising Committee','Address'],
@@ -213,9 +213,9 @@ var PASSES=[
  {id:'exhibitor',name:'Exhibitor',desc:'Booth team, up to 5 badges',price:'[PRICE]'},
  {id:'visitor',name:'Expo Visitor',desc:'SIRAT Expo, 10 AM – 6 PM',price:'Free'}];
 var REGSESS=[
- {id:'d1',name:'Opening Ceremony',when:'Day 1 · Friday, 9 April · from 3:30 PM'},
- {id:'d2',name:'Forum Day 2',when:'Day 2 · Saturday, 10 April · 9:00 AM – 5:00 PM'},
- {id:'d3',name:'Forum Day 3',when:'Day 3 · Sunday, 11 April · 9:00 AM – 5:00 PM'}];
+ {id:'d1',name:'Opening Ceremony',when:'Day 1 · Friday, 16 April · from 3:30 PM'},
+ {id:'d2',name:'Forum Day 2',when:'Day 2 · Saturday, 17 April · 9:00 AM – 5:00 PM'},
+ {id:'d3',name:'Forum Day 3',when:'Day 3 · Sunday, 18 April · 9:00 AM – 5:00 PM'}];
 
 /* ---------- STATE ---------- */
 var S={screen:'home',day:0,spkView:'sessions',spkFilter:'All',saved:{'Keynote Address 1':true},
@@ -241,7 +241,7 @@ function home(){
  '<div class="stack">'+
  '<section class="hero" style="background:var(--deep);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:16px;color:#fff;box-shadow:0 16px 32px rgba(11,26,74,.22);position:relative;overflow:hidden">'+
   '<img src="'+EMBLEM+'" alt="" style="position:absolute;right:-48px;top:-40px;width:180px;height:180px;opacity:.14">'+
-  '<span style="font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--gold)">9 – 11 APRIL 2027 · KUALA LUMPUR</span>'+
+  '<span style="font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--gold)">16 – 18 APRIL 2027 · KUALA LUMPUR</span>'+
   '<h1 style="font-size:28px;line-height:1.2">Shared Roots. Global Ambition. Collective Action.</h1>'+
   '<p style="margin:0;font-size:14px;line-height:1.5;color:rgba(255,255,255,.84)">Conference, Trade Exhibition &amp; Gala Dinner at The Arch Galeries, Jalan Tun Razak.</p>'+
   '<div style="display:flex;gap:12px;padding-top:8px;max-width:480px">'+
@@ -268,7 +268,7 @@ function register(){
  if(S.registered){
   var p=PASSES.filter(function(x){return x.id===S.pass;})[0];
   var ss=REGSESS.filter(function(x){return S.regSess[x.id];}).map(function(x){return x.name;}).join(' · ')||'SIRAT Expo access';
-  return topBar('Register','SIRAT Global Forum 2027 · 9 – 11 April','home')+
+  return topBar('Register','SIRAT Global Forum 2027 · 16 – 18 April','home')+
   '<section class="fade" style="display:flex;flex-direction:column;align-items:center;gap:24px;padding:32px 0;text-align:center;max-width:480px;margin:0 auto">'+
   '<div class="pop" style="width:96px;height:96px;border-radius:48px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 12px var(--tint),0 16px 40px rgba(28,52,120,.35)">'+ic('check',48,'stroke-width:2.5')+'</div>'+
   '<div style="display:flex;flex-direction:column;gap:8px"><h2 style="font-size:24px">You’re registered!</h2><p class="small" style="font-size:14px;margin:0">Welcome to SIRAT Global Forum 2027. Your QR code has been sent to your email and saved to My Pass.</p></div>'+
@@ -276,7 +276,7 @@ function register(){
   '<button class="btn" data-go="pass">View my pass</button>'+
   '<button data-act="regReset" style="height:44px;border:0;background:transparent;color:var(--green);font-size:14px;font-weight:700">Register another person</button></section>';
  }
- return topBar('Register','SIRAT Global Forum 2027 · 9 – 11 April','home')+
+ return topBar('Register','SIRAT Global Forum 2027 · 16 – 18 April','home')+
  '<form id="regForm" class="stack fade" style="max-width:640px;margin:0 auto" onsubmit="return false">'+
  '<fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:12px"><legend style="font-size:16px;font-weight:700;padding:0 0 12px">1. Choose your pass</legend><div class="grid2">'+
  PASSES.map(function(p){var on=S.pass===p.id;return '<button type="button" data-pass="'+p.id+'" aria-pressed="'+on+'" style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px;border-radius:16px;text-align:left;min-height:120px;'+(on?'background:var(--deep);color:#fff;border:2px solid var(--deep);box-shadow:0 8px 20px rgba(11,26,74,.25)':'background:#fff;color:var(--ink);border:2px solid var(--line)')+'"><span style="font-size:15px;font-weight:700">'+p.name+'</span><span style="font-size:12px;line-height:1.4;opacity:.85">'+p.desc+'</span><span style="font-size:12px;font-weight:700">'+p.price+'</span></button>';}).join('')+
@@ -304,7 +304,7 @@ function pass(){
  return topBar('My Pass','Show this QR code at the self check-in kiosk')+
  '<div class="stack fade" style="gap:24px;max-width:480px;margin:0 auto">'+
  '<section style="background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 16px 40px rgba(11,26,74,.14)">'+
-  '<div style="background:var(--deep);padding:20px 24px;display:flex;align-items:center;gap:12px;color:#fff"><img src="'+EMBLEM+'" alt="" style="width:40px;height:40px;background:#fff;border-radius:12px;padding:4px;object-fit:contain"><div style="display:flex;flex-direction:column;gap:2px;flex:1"><span style="font-size:14px;font-weight:700">SIRAT Global Forum 2027</span><span style="font-size:12px;color:rgba(255,255,255,.8)">9 – 11 April · The Arch Galeries, KL</span></div><span style="font-size:12px;font-weight:700;color:var(--ink);background:var(--gold);border-radius:999px;padding:4px 12px">'+pn+'</span></div>'+
+  '<div style="background:var(--deep);padding:20px 24px;display:flex;align-items:center;gap:12px;color:#fff"><img src="'+EMBLEM+'" alt="" style="width:40px;height:40px;background:#fff;border-radius:12px;padding:4px;object-fit:contain"><div style="display:flex;flex-direction:column;gap:2px;flex:1"><span style="font-size:14px;font-weight:700">SIRAT Global Forum 2027</span><span style="font-size:12px;color:rgba(255,255,255,.8)">16 – 18 April · The Arch Galeries, KL</span></div><span style="font-size:12px;font-weight:700;color:var(--ink);background:var(--gold);border-radius:999px;padding:4px 12px">'+pn+'</span></div>'+
   '<div style="padding:24px;display:flex;flex-direction:column;align-items:center;gap:16px"><div style="padding:16px;border-radius:16px;border:1px solid var(--line);position:relative">'+QR+
   (S.checkedIn?'<div style="position:absolute;inset:0;border-radius:16px;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center"><div class="pop" style="width:96px;height:96px;border-radius:48px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 10px var(--tint)">'+ic('check',48,'stroke-width:2.5')+'</div></div>':'')+
   '</div><div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center"><span style="font-size:20px;font-weight:700">'+name+'</span><span class="small">'+orgn+' · ID SGF27-0001</span></div>'+
