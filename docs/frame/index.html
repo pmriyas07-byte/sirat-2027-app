@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SGF 2027 Story Frame</title>
+<meta name="theme-color" content="#071D49">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Montserrat,system-ui,sans-serif;color:#17191C;background:linear-gradient(180deg,#fff,#F5F7FA 50%,#DCE1E8);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:18px 14px 28px}
+h1{font-family:Cinzel,serif;font-size:22px;color:#071D49;text-align:center}
+.bar{width:56px;height:3px;border-radius:2px;margin:8px auto 6px;background:linear-gradient(135deg,#B8860B,#D4AF37 22%,#F7E7CE 45%,#FFC107 62%,#D4AF37 80%,#B8860B)}
+.sub{font-size:13px;color:#4A505C;text-align:center;margin-bottom:14px}
+.stage{position:relative;width:min(92vw,380px);aspect-ratio:9/16;border-radius:18px;overflow:hidden;box-shadow:0 18px 40px rgba(7,29,73,.25);border:1px solid #D4AF37;background:#fff;touch-action:none}
+canvas{width:100%;height:100%;display:block}
+.hint{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);background:rgba(7,29,73,.85);color:#fff;font-size:13px;font-weight:700;padding:10px 16px;border-radius:30px;pointer-events:none;white-space:nowrap}
+.row{display:flex;gap:10px;width:min(92vw,380px);margin-top:14px}
+button,label.btn{flex:1;height:50px;border-radius:10px;border:0;font:700 15px Montserrat,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pri{background:linear-gradient(135deg,#0056B3,#009FE3);color:#fff;box-shadow:0 8px 18px rgba(0,86,179,.28)}
+.sec{background:#fff;color:#071D49;border:1.5px solid #D4AF37}
+button:disabled{opacity:.45}
+.zoom{width:min(92vw,380px);margin-top:14px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:#071D49}
+input[type=range]{flex:1;accent-color:#0056B3;height:32px}
+#out{display:none;width:min(92vw,380px);margin-top:16px;text-align:center;font-size:13px;color:#4A505C}
+#out img{width:100%;border-radius:12px;margin-top:8px;border:1px solid #D4AF37}
+input[type=file]{display:none}
+</style>
+</head>
+<body>
+<h1>SGF 2027 Story Frame</h1>
+<div class="bar"></div>
+<p class="sub">1. Choose photo &nbsp;·&nbsp; 2. Drag &amp; zoom to fit &nbsp;·&nbsp; 3. Save</p>
+<div class="stage" id="stage"><canvas id="cv" width="1080" height="1920"></canvas><div class="hint" id="hint">Tap “Choose photo” to start</div></div>
+<div class="zoom"><span>Zoom</span><input type="range" id="zoom" min="1" max="3" step="0.01" value="1" disabled></div>
+<div class="row">
+  <label class="btn sec" for="file">Choose photo</label>
+  <button class="pri" id="save" disabled>Save image</button>
+</div>
+<input type="file" id="file" accept="image/*">
+<div id="out">If the download didn’t start, press and hold the image below and choose “Save image”.<img id="res" alt="Framed photo"></div>
+
+<script>
+{
+const W=1080,H=1920,WIN={x:70,y:380,w:940,h:1110,r:40};
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const frame=new Image();frame.src='frame.png';
+let photo=null,zoom=1,ox=0,oy=0;
+
+function base(){ if(!photo)return 1; return Math.max(WIN.w/photo.width,WIN.h/photo.height); }
+function clamp(){
+  if(!photo)return;
+  const s=base()*zoom,pw=photo.width*s,ph=photo.height*s;
+  ox=Math.min(0,Math.max(WIN.w-pw,ox)); oy=Math.min(0,Math.max(WIN.h-ph,oy));
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  if(photo){
+    const s=base()*zoom;
+    ctx.save();ctx.beginPath();ctx.roundRect(WIN.x,WIN.y,WIN.w,WIN.h,WIN.r);ctx.clip();
+    ctx.drawImage(photo,WIN.x+ox,WIN.y+oy,photo.width*s,photo.height*s);ctx.restore();
+  } else {ctx.fillStyle='#DCE1E8';ctx.fillRect(WIN.x,WIN.y,WIN.w,WIN.h);}
+  if(frame.complete)ctx.drawImage(frame,0,0,W,H);
+}
+frame.onload=draw;
+
+document.getElementById('file').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const img=new Image();
+  img.onload=()=>{photo=img;zoom=1;const s=base();ox=(WIN.w-img.width*s)/2;oy=(WIN.h-img.height*s)/2;
+    zm.value=1;zm.disabled=false;document.getElementById('save').disabled=false;document.getElementById('hint').style.display='none';
+    document.getElementById('out').style.display='none';draw();};
+  img.src=URL.createObjectURL(f);
+});
+
+const zm=document.getElementById('zoom');
+function setZoom(z){
+  const s0=base()*zoom,cx=(WIN.w/2-ox)/s0,cy=(WIN.h/2-oy)/s0;
+  zoom=Math.min(3,Math.max(1,z));const s1=base()*zoom;ox=WIN.w/2-cx*s1;oy=WIN.h/2-cy*s1;clamp();zm.value=zoom;draw();
+}
+zm.addEventListener('input',()=>setZoom(+zm.value));
+
+// drag + pinch
+const stage=document.getElementById('stage'),pts=new Map();let lastDist=0;
+const k=()=>W/stage.clientWidth;
+stage.addEventListener('pointerdown',e=>{if(!photo)return;stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});lastDist=0;});
+stage.addEventListener('pointermove',e=>{
+  if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);
+  if(pts.size===1){ox+=(e.clientX-p.x)*k();oy+=(e.clientY-p.y)*k();clamp();draw();}
+  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size===2){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(lastDist)setZoom(zoom*d/lastDist);lastDist=d;}
+});
+['pointerup','pointercancel'].forEach(t=>stage.addEventListener(t,e=>{pts.delete(e.pointerId);lastDist=0;}));
+stage.addEventListener('wheel',e=>{if(!photo)return;e.preventDefault();setZoom(zoom*(e.deltaY<0?1.05:0.95));},{passive:false});
+
+document.getElementById('save').addEventListener('click',()=>{
+  cv.toBlob(async blob=>{
+    const file=new File([blob],'SGF2027-story.png',{type:'image/png'});
+    const url=URL.createObjectURL(blob);
+    document.getElementById('res').src=url;document.getElementById('out').style.display='block';
+    try{ if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'SGF 2027'});return;} }catch(err){}
+    const a=document.createElement('a');a.href=url;a.download='SGF2027-story.png';document.body.appendChild(a);a.click();a.remove();
+  },'image/png');
+});
+draw();
+}
+</script>
+</body>
+</html>
